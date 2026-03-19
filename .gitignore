@@ -1,0 +1,84 @@
+# Build and compiled files
+bin/
+obj/
+.vs/
+.vs
+.vscode/
+*.exe
+*.dll
+*.pdb
+
+# .NET specific
+*.csproj.user
+*.csproj.local
+*.vcxproj.user
+.net
+*.VisualState.xml
+
+# EF Core
+*.db
+*.db-wal
+*.db-shm
+
+# Angular
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# IDEs and editors
+.idea/
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+.DS_Store
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Logs
+logs
+*.log
+
+# Lock files (optional - can be committed for reproducibility)
+# package-lock.json
+# Uncomment if using yarn:
+# yarn.lock
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Node
+node_modules/
+.npm
+
+# IDEs
+.vscode
+.idea/
+*.code-workspace
+
+# OS
+*.swp
+*.swo
+*~
+
+# Build outputs
+out/
+build/
+
+# Temporary files
+*.tmp
+*.temp
+
+# IDE settings
+launch.json
+settings.json
+tasks.json
