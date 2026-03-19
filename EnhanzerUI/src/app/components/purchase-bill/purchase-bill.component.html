@@ -1,0 +1,216 @@
+<div class="purchase-bill-container">
+  <div class="header">
+    <h1>Purchase Bill</h1>
+    <button class="logout-btn" (click)="logout()">Logout</button>
+  </div>
+
+  <div class="content">
+    <!-- Form Section -->
+    <div class="form-section">
+      <h2>Add Purchase Item</h2>
+      
+      <div class="form-group">
+        <label for="item">Item * <span class="autocomplete-hint">(Autocomplete)</span></label>
+        <div class="autocomplete-wrapper">
+          <input
+            type="text"
+            id="item"
+            [(ngModel)]="selectedItem"
+            (ngModelChange)="onItemInput($event)"
+            (focus)="showItemDropdown = filteredItems.length > 0 || selectedItem.trim().length > 0"
+            (blur)="closeDropdown()"
+            placeholder="Search items..."
+            class="form-input"
+          />
+          <div *ngIf="showItemDropdown && filteredItems.length > 0" class="dropdown">
+            <div
+              *ngFor="let item of filteredItems"
+              (click)="selectItem(item)"
+              class="dropdown-item"
+            >
+              {{ item }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="batch">Batch *</label>
+        <select
+          id="batch"
+          [(ngModel)]="selectedBatch"
+          class="form-input"
+        >
+          <option value="" disabled>Select Batch</option>
+          <option *ngFor="let batch of batches" [value]="batch.locationName">
+            {{ batch.locationName }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="standardCost">Standard Cost *</label>
+          <input
+            type="number"
+            id="standardCost"
+            [(ngModel)]="standardCost"
+            (change)="calculateTotals()"
+            class="form-input"
+            placeholder="0"
+            min="0"
+            step="0.01"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="standardPrice">Standard Price *</label>
+          <input
+            type="number"
+            id="standardPrice"
+            [(ngModel)]="standardPrice"
+            (change)="calculateTotals()"
+            class="form-input"
+            placeholder="0"
+            min="0"
+            step="0.01"
+          />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="quantity">Quantity *</label>
+          <input
+            type="number"
+            id="quantity"
+            [(ngModel)]="quantity"
+            (change)="calculateTotals()"
+            class="form-input"
+            placeholder="1"
+            min="1"
+            step="1"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="discount">Discount % *</label>
+          <input
+            type="number"
+            id="discount"
+            [(ngModel)]="discount"
+            (change)="calculateTotals()"
+            class="form-input"
+            placeholder="0"
+            min="0"
+            max="100"
+            step="0.01"
+          />
+        </div>
+      </div>
+
+      <!-- Calculations Preview -->
+      <div class="calculation-preview" *ngIf="standardCost > 0 || standardPrice > 0">
+        <div class="calc-item">
+          <span>Total Cost:</span>
+          <strong>{{ calculateTotals().totalCost | number:'1.2-2' }}</strong>
+        </div>
+        <div class="calc-item">
+          <span>Total Selling:</span>
+          <strong>{{ calculateTotals().totalSelling | number:'1.2-2' }}</strong>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div *ngIf="errorMessage" class="error-message">
+        {{ errorMessage }}
+      </div>
+
+      <div *ngIf="successMessage" class="success-message">
+        {{ successMessage }}
+      </div>
+
+      <!-- Buttons -->
+      <div class="form-actions">
+        <button
+          class="btn btn-primary"
+          (click)="addItem()"
+          [disabled]="isLoading"
+        >
+          {{ isLoading ? 'Adding...' : 'Add' }}
+        </button>
+        <button
+          class="btn btn-secondary"
+          (click)="resetForm()"
+          [disabled]="isLoading"
+        >
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- Summary Section -->
+    <div class="summary-section">
+      <h2>Item Summary</h2>
+      <div class="summary-stats">
+        <div class="stat-item">
+          <span class="stat-label">Total Items</span>
+          <span class="stat-value">{{ totalItems }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Total Quantity</span>
+          <span class="stat-value">{{ totalQuantity }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Items Table -->
+  <div class="table-section">
+    <div class="table-header">
+      <h2>Purchase Details</h2>
+      <button
+        class="btn btn-danger"
+        (click)="resetBill()"
+        [disabled]="billItems.length === 0"
+      >
+        Clear All
+      </button>
+    </div>
+
+    <div *ngIf="billItems.length > 0; else noItems" class="table-wrapper">
+      <table class="purchase-table">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Batch</th>
+            <th>Standard Cost</th>
+            <th>Standard Price</th>
+            <th>Quantity</th>
+            <th>Discount %</th>
+            <th>Total Cost</th>
+            <th>Total Selling</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of billItems">
+            <td>{{ item.item }}</td>
+            <td>{{ item.batch }}</td>
+            <td>{{ item.standardCost | number:'1.2-2' }}</td>
+            <td>{{ item.standardPrice | number:'1.2-2' }}</td>
+            <td class="qty-cell">{{ item.quantity }}</td>
+            <td>{{ item.discount | number:'1.2-2' }}%</td>
+            <td>{{ item.totalCost | number:'1.2-2' }}</td>
+            <td>{{ item.totalSelling | number:'1.2-2' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ng-template #noItems>
+      <div class="no-items">
+        <p>No items added yet. Add items to see them here.</p>
+      </div>
+    </ng-template>
+  </div>
+</div>
